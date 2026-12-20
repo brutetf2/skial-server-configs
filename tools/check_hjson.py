@@ -14,7 +14,9 @@ those in stripper/ with Stripper's own rules too (--stripper).
 """
 import json, os, re, subprocess, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# the files checked: this repo, or CHECK_ROOT (a PR's checkout, checked with
+# main's tools)
+ROOT = os.environ.get('CHECK_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def parse_error(stderr):
     """(where, message) from hjson2json's 'LINE:COLUMN: message'"""

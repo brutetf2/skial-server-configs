@@ -1,18 +1,33 @@
 name: check configs
+# A PR, from this repo or a fork, is checked with main's tools and this file
+# as it is on main (pull_request_target): its own files are only read as data,
+# never run, so a PR can not change what the check does or run code here.
+# A PR that edits tools/ or this file is checked with main's; the edit runs
+# after it is merged (push).
 on:
-  pull_request:
+  pull_request_target:
     paths: ['**.hjson', 'freak_fortress_2/**', 'stripper/**', 'tools/**', '.github/workflows/check-hjson.yml']
   push:
     branches: [main]
     paths: ['**.hjson', 'freak_fortress_2/**', 'stripper/**', 'tools/**', '.github/workflows/check-hjson.yml']
 permissions:
   contents: read
-  pull-requests: write   # the comment on a PR (none from a fork: its token is read-only)
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      outcome: ${{ steps.check.outcome }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7   # main (a PR's base), or the pushed commit
+        with:
+          persist-credentials: false
+      - name: the PR's files, as data
+        if: github.event_name == 'pull_request_target'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
       - name: async2's commit
         id: a2
         run: echo "sha=$(git ls-remote https://github.com/skial-com/async2 HEAD | cut -f1)" >> "$GITHUB_OUTPUT"
@@ -37,24 +52,43 @@ jobs:
         id: check
         continue-on-error: true
         env:
+          CHECK_ROOT: ${{ github.event_name == 'pull_request_target' && format('{0}/pr', github.workspace) || '' }}
           CHECK_REPORT: ${{ runner.temp }}/report.md
           REPORT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 tools/check_hjson.py ./hjson2json --smc ./smccheck
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request_target' && steps.check.outcome == 'failure'
+        with:
+          name: report
+          path: ${{ runner.temp }}/report.md
+          retention-days: 3
+      - name: result
+        if: steps.check.outcome == 'failure'
+        run: exit 1
+  comment:
+    # one comment per PR, edited on each push: the problems, or that they are fixed
+    needs: check
+    if: always() && github.event_name == 'pull_request_target' && needs.check.outputs.outcome != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v8
+        if: needs.check.outputs.outcome == 'failure'
+        with:
+          name: report
       - name: comment on the PR
-        # one comment per PR, edited on each push: the problems, or that they are fixed
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          OUTCOME: ${{ steps.check.outcome }}
-          REPORT: ${{ runner.temp }}/report.md
+          OUTCOME: ${{ needs.check.outputs.outcome }}
         run: |
           marker='<!-- hjson-check -->'
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" --paginate \
                  --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | tail -1)
-          if [ "$OUTCOME" = failure ]; then
-            body="$marker"$'\n'"$(cat "$REPORT")"$'\n'"Checked at ${SHA:0:7}. This comment is updated on each push."
+          if [ "$OUTCOME" = failure ] && [ -f report.md ]; then
+            body="$marker"$'\n'"$(head -c 60000 report.md)"$'\n'"Checked at ${SHA:0:7}. This comment is updated on each push."
           elif [ -n "$id" ]; then
             body="$marker"$'\n'"**Config check: all files pass** at ${SHA:0:7}."
           else
@@ -65,6 +99,3 @@ jobs:
           else
             gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" -f body="$body" >/dev/null
           fi
-      - name: result
-        if: steps.check.outcome == 'failure'
-        run: exit 1
