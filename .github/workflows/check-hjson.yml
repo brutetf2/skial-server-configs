@@ -14,8 +14,6 @@ permissions:
   contents: read
 jobs:
   check:
-    # only here: a fork's copy of this workflow does nothing
-    if: github.repository == 'skial-com/skial-server-configs'
     runs-on: ubuntu-latest
     outputs:
       outcome: ${{ steps.check.outcome }}
