@@ -177,3 +177,17 @@ GitHub Actions (`.github/workflows/check-hjson.yml`), with the servers' own pars
 A failing file is marked on its line in the pull request, and a comment on the pull request lists
 the problems (updated on each push). To run it yourself: build both tools as the workflow does,
 then `python3 tools/check_hjson.py ./hjson2json --smc ./smccheck [FILE...]`.
+
+## Format
+
+After each push to `main` (a merged pull request too), `tools/fmt.py` formats the config files
+and commits the result as `github-actions[bot]`, so nobody has to:
+
+- `.cfg` files: indented with tabs, one per section level; one space between key and value.
+- `.hjson` files: indented with two spaces per level.
+- All: LF line endings, no trailing spaces, no runs of blank lines.
+
+Only whitespace changes (no line split or joined, no quote added or removed), and a file is
+written only when the servers' parsers read it the same before and after. `.editorconfig` tells
+GitHub's web editor and most others the same indentation. To run it yourself: build both tools
+as the workflow does, then `python3 tools/fmt.py ./hjson2json ./smccheck [--check] [FILE...]`.
