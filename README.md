@@ -183,7 +183,9 @@ then `python3 tools/check_hjson.py ./hjson2json --smc ./smccheck [FILE...]`.
 After each push to `main` (a merged pull request too), `tools/fmt.py` formats the config files
 and commits the result as `github-actions[bot]`, so nobody has to:
 
-- `.cfg` files: indented with tabs, one per section level; one space between key and value.
+- `.cfg` files: indented with tabs, one per section level; the values of consecutive `"key" "value"`
+  lines line up (padded with spaces; a blank line starts a new group; keys over 32 characters
+  keep one space).
 - `.hjson` files: indented with two spaces per level.
 - All: LF line endings, no trailing spaces, no runs of blank lines.
 

@@ -9,8 +9,10 @@ With no FILE: every .hjson, freak_fortress_2/*.cfg and stripper/*.cfg the repo t
 
 The format:
 - .cfg (SourceMod KeyValues: FF2, Stripper): indented with tabs, one tab per section
-  level; tokens on a line separated by one space ("key" "value"); comments kept where
-  they are.
+  level; tokens on a line separated by one space, except that the values of a run of
+  "key" "value" lines (no blank line, comment line or section between) line up, padded
+  with spaces; a key over 32 characters or far longer than the rest keeps one space. Comments kept where they
+  are.
 - .hjson: indented with two spaces per level; the rest of each line as it was (an
   unquoted hjson value runs to the end of its line, so nothing inside a line is touched).
 - Every file: LF line endings, no trailing spaces, at most one blank line in a row, no
@@ -78,30 +80,68 @@ def kv_tokens(line):
     return toks, '', False
 
 
+ALIGN_GAP = 12   # a key this much longer than the next shorter one is not aligned to
+ALIGN_MAX = 32   # nor a key longer than this (FF2's file lists: paths as keys)
+
+
+def align(out, group):
+    """Line up the values of a run of key/value lines: pad each key with spaces to the
+    longest one. Keys over ALIGN_MAX, and a few keys far longer than the rest (a jump of more than ALIGN_GAP in
+    the sorted lengths) keep one space instead of pushing every value right."""
+    if len(group) < 2:
+        return
+    lens = sorted(len(g[2]) for g in group if len(g[2]) <= ALIGN_MAX)
+    if len(lens) < 2:
+        return
+    width = lens[0]
+    for n in lens[1:]:
+        if n - width > ALIGN_GAP:
+            break
+        width = n
+    for i, indent, key, value, comment in group:
+        pad = ' ' * (width - len(key) + 1) if len(key) <= width else ' '
+        out[i] = indent + key + pad + value + (' ' + comment if comment else '')
+
+
 def format_kv(text):
     lines = text.replace('\r\n', '\n').split('\n')
-    out, depth, in_comment = [], 0, False
+    out, depth, in_comment, group = [], 0, False, []
+
+    def flush():
+        align(out, group)
+        group.clear()
+
     for raw in lines:
         if in_comment:   # inside a /* */ over several lines: as it is
+            flush()
             out.append(raw)
             if '*/' in raw:
                 in_comment = False
             continue
         r = kv_tokens(raw)
         if r is None:
+            flush()
             out.append(raw)
             continue
         toks, comment, opens = r
         if not toks and not comment:
+            flush()
             out.append('')
             continue
         lead = depth - 1 if toks and toks[0] == '}' else depth
+        indent = '\t' * max(lead, 0)
+        pair = len(toks) == 2 and not opens and '{' not in toks and '}' not in toks
+        if not pair:
+            flush()
         body = ' '.join(toks)
         if comment:
             body = body + ' ' + comment if body else comment
-        out.append('\t' * max(lead, 0) + body)
+        if pair:
+            group.append((len(out), indent, toks[0], toks[1], comment))
+        out.append(indent + body)
         depth = max(depth + toks.count('{') - toks.count('}'), 0)
         in_comment = opens
+    flush()
     return '\n'.join(common(out)) + '\n'
 
 
