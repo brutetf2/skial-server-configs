@@ -28,6 +28,8 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           path: pr
           persist-credentials: false
+          # a fork's files, read by the parsers and never run (see the top)
+          allow-unsafe-pr-checkout: true
       - name: async2's commit
         id: a2
         run: echo "sha=$(git ls-remote https://github.com/skial-com/async2 HEAD | cut -f1)" >> "$GITHUB_OUTPUT"
