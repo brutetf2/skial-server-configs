@@ -1,3 +1,5 @@
+**Suggesting a change?** You can do it all on github.com, no git needed: see the [guide to forking, editing and opening a pull request](https://github.com/skial-com/github-tutorial).
+
 # Map completion
 
 The `skialstats-map` plugin credits players with a map completion. Each mode has one file in
