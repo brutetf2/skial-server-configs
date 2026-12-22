@@ -704,4 +704,112 @@
     rounds: 5
   }
 
+  ze_arcana_heart_final: {
+	 rounds: 5
+  }
+
+  ze_unpainted_world_cc1_v2a3: {
+	 rounds: 3
+  }
+
+  ze_tf_industries_final1: {
+	 rounds: 1
+  }
+
+  ze_subliminal_v2_final5: {
+	 rounds: 3
+  }
+
+  ze_shaurma_tf2: {
+	 rounds: 3
+  }
+
+  ze_ffxii_mt_bur_omisace_v6_f1: {
+	 rounds: 4
+  }
+
+  ze_neon_a1_a: {
+	 rounds: 1
+  }
+
+  ze_lifeforms_tf2_f1: {
+	 rounds: 4
+  }
+
+  ze_exit_this_earths_atomosphere_2: {
+	 rounds: 1
+  }
+
+  ze_overkill_tf2_f4: {
+	 rounds: 1
+  }
+
+  ze_journey_tf2: {
+	 rounds: 1
+  }
+
+  ze_chosen_ones_tf2_f2: {
+	 rounds: 3
+  }
+
+  ze_white_space_b2: {
+	 rounds: 1
+  }
+
+  ze_ffxii_feywood_tf2: {
+	 rounds: 5
+  }
+
+  ze_dystopia_tf2: {
+	 rounds: 1
+  }
+
+  ze_castle_bridge_tf2_f1: {
+	 rounds: 1
+  }
+
+  ze_flower_a: {
+	 rounds: 1
+  }
+
+  ze_arctic_escape_remake_v1: {
+	 rounds: 1
+  }
+
+  ze_ancient_wrath: {
+	 rounds: 8
+  }
+
+  ze_ffxii_salikawood_tf2: {
+	 rounds: 4
+  }
+
+  ze_ffxii_westersand_v8_z6: {
+	 rounds: 4
+  }
+
+  ze_argon_a2z1: {
+	 rounds: 1
+  }
+
+  ze_ffxii_mt_bur_snow_f1: {
+   rounds: 4
+  }
+
+  ze_super_mario_64_skial_6: {
+	 rounds: 4
+  }
+   
+  ze_potc_v4s_tf2: {
+	 rounds: 3
+  }
+  
+  ze_obj_rescape_sk4: {
+   rounds: 1
+  }
+
+  ze_helium_a1_a: {
+   rounds: 1
+  }
+
 }
